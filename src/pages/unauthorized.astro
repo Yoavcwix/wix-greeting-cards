@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Access Denied — Wix Greeting Cards">
+  <div style="min-height:100vh;background:#2d2d44;display:flex;align-items:center;justify-content:center;padding:2rem;">
+    <div class="retro-panel" style="max-width:480px;text-align:center;padding:2rem;">
+      <div style="font-size:4rem;margin-bottom:1rem;">🚫</div>
+      <h1 style="font-family:'Bungee',cursive;color:var(--retro-pink);margin:0 0 1rem;">Oops!</h1>
+      <p style="font-size:1.1rem;margin-bottom:0.5rem;">
+        Wix Greeting Cards is an <strong>internal @wix.com showcase</strong>.
+      </p>
+      <p style="color:#666;margin-bottom:1.5rem;">
+        You need to log in with your @wix.com account to create and send greeting cards.
+        If you already did, sign out and log in again so we can re-read your email.
+      </p>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+        <form method="POST" action="/api/auth/logout?returnToUrl=%2F">
+          <button type="submit" class="retro-btn retro-btn-blue">Sign Out</button>
+        </form>
+        <a href="/api/auth/login?returnToUrl=/create" class="retro-btn retro-btn-orange">Log In again</a>
+        <a href="/" class="retro-btn retro-btn-sm" style="background:#666;color:#fff;">Go Home</a>
+      </div>
+    </div>
+  </div>
+</Layout>

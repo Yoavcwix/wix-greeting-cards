@@ -1,0 +1,73 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import CardDisplay from '../../components/CardDisplay.astro';
+import { getCardBySlug, parseDesign } from '../../lib/cards';
+import { getCurrentMember } from '../../lib/members';
+
+const { slug } = Astro.params;
+const card = slug ? await getCardBySlug(slug) : null;
+const member = await getCurrentMember();
+const createHref = member ? '/create' : '/api/auth/login?returnToUrl=/create';
+
+if (!card) {
+  return Astro.redirect(`/?cardMissing=1&slug=${encodeURIComponent(slug || '')}`);
+}
+
+const design = parseDesign(card.designJson);
+const hasLayers = Array.isArray(design.layers) && design.layers.length > 0;
+const ogImage = card.thumbnail || undefined;
+---
+
+<Layout
+  title={`${card.title} — Wix Greeting Card`}
+  description={`A retro greeting card from ${card.creatorEmail || 'a Wix colleague'}`}
+  ogImage={ogImage}
+>
+  <div class="classic-home card-view">
+    <SiteHeader variant="classic" showNav={true} member={member} />
+
+    <main class="card-view__main">
+      <header class="card-view__header">
+        <p class="card-view__eyebrow">You got mail</p>
+        <h1 class="card-view__title">{card.title}</h1>
+        {card.creatorEmail && (
+          <p class="card-view__from">
+            From <strong>{card.creatorEmail}</strong>
+          </p>
+        )}
+        {card.personalMessage && (
+          <blockquote class="card-view__message">
+            “{card.personalMessage}”
+          </blockquote>
+        )}
+      </header>
+
+      {hasLayers ? (
+        <div class="card-view__stage">
+          <CardDisplay design={design} />
+        </div>
+      ) : (
+        <div class="card-view__empty retro-panel">
+          <p class="card-view__empty-title">This card’s design data is missing.</p>
+          <p class="card-view__empty-body">
+            It may have been overwritten by an older send bug. Ask the sender to save &amp; send again.
+          </p>
+        </div>
+      )}
+
+      <div class="card-view__actions">
+        <a href={createHref} class="classic-cta">CREATE YOUR OWN</a>
+        <a href="/" class="card-view__home-link">Back to home</a>
+      </div>
+    </main>
+
+    <footer class="classic-footer">
+      <div class="classic-footer__links">
+        <a href={createHref}>Create</a>
+        <a href="/">Home</a>
+      </div>
+      <p>A retro throwback showcase powered by Wix Headless · Internal @wix.com only</p>
+    </footer>
+  </div>
+</Layout>

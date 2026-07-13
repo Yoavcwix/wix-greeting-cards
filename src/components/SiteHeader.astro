@@ -1,0 +1,113 @@
+---
+import { getCurrentMember } from '../lib/members';
+import type { CurrentMemberInfo } from '../lib/members';
+
+interface Props {
+  title?: string;
+  variant?: 'hero' | 'app' | 'classic';
+  showNav?: boolean;
+  member?: CurrentMemberInfo | null;
+}
+
+const {
+  title = 'Greeting Cards',
+  variant = 'hero',
+  showNav = true,
+  member: memberProp,
+} = Astro.props;
+
+const member = memberProp !== undefined ? memberProp : await getCurrentMember();
+const returnToUrl = Astro.url.pathname;
+const createHref = member ? '/create' : `/api/auth/login?returnToUrl=${encodeURIComponent('/create')}`;
+const myCardsHref = member ? '/my-cards' : `/api/auth/login?returnToUrl=${encodeURIComponent('/my-cards')}`;
+const loginHref = `/api/auth/login?returnToUrl=${encodeURIComponent(returnToUrl === '/' ? '/create' : returnToUrl)}`;
+const path = Astro.url.pathname;
+const isHome = path === '/';
+const isCreate = path.startsWith('/create');
+const isMyCards = path.startsWith('/my-cards');
+const featuresHref = isHome ? '#how-it-works' : '/#how-it-works';
+const initial = member
+  ? (member.firstName?.[0] || member.displayName?.[0] || member.email?.[0] || '?').toUpperCase()
+  : '';
+const firstName = member?.firstName || member?.displayName?.split(' ')[0] || 'Wixer';
+---
+
+{variant === 'classic' ? (
+  <header class="classic-nav">
+    <div class="classic-nav__top">
+      <div class="classic-nav__top-inner">
+        {member ? (
+          <div class="classic-auth classic-auth--in" title={member.email}>
+            <span class="classic-auth__hello">Hello <strong>{firstName}</strong></span>
+            <form method="POST" action="/api/auth/logout?returnToUrl=%2F">
+              <button type="submit" class="classic-auth__signout">Sign Out</button>
+            </form>
+          </div>
+        ) : (
+          <a href={loginHref} class="classic-nav__login-link">Login / Sign up</a>
+        )}
+      </div>
+    </div>
+    <div class="classic-nav__inner">
+      <a href="/" class="classic-nav__brand" aria-label="Wix Greeting Cards home">
+        <img
+          src="/design/wix-logo-classic.png"
+          alt="Wix"
+          class="classic-nav__logo"
+        />
+        <span class="classic-nav__product">Greeting Cards</span>
+      </a>
+
+      {showNav && (
+        <nav class="classic-nav__menu" aria-label="Primary">
+          <a href="/" class:list={['classic-nav__link', { 'is-active': isHome }]}>Home</a>
+          <a href={createHref} class:list={['classic-nav__link', { 'is-active': isCreate }]}>Create</a>
+          <a href={myCardsHref} class:list={['classic-nav__link', { 'is-active': isMyCards }]}>My Cards</a>
+          <a href={featuresHref} class="classic-nav__link">Features</a>
+        </nav>
+      )}
+    </div>
+  </header>
+) : (
+  <header class:list={['site-header', `site-header--${variant}`]}>
+    <a href="/" class="site-header__brand">
+      <img src="/design/wix.png" alt="Wix" class="site-header__logo" />
+      <div>
+        <div class="site-header__title">{title}</div>
+        {variant === 'hero' && <div class="subtitle-flash">CLOUD BETA</div>}
+      </div>
+    </a>
+
+    <div class="site-header__actions">
+      {showNav && (
+        <nav class="retro-toolbar site-header__nav">
+          <a href={createHref} class="retro-btn retro-btn-blue retro-btn-sm">Create ★</a>
+          <a href={myCardsHref} class="retro-btn retro-btn-green retro-btn-sm">My Cards</a>
+        </nav>
+      )}
+
+      {member ? (
+        <div class="auth-indicator auth-indicator--in" title={member.email}>
+          <span class="auth-indicator__dot" aria-hidden="true"></span>
+          <span class="auth-indicator__avatar" aria-hidden="true">{initial}</span>
+          <div class="auth-indicator__meta">
+            <span class="auth-indicator__label">Signed in</span>
+            <span class="auth-indicator__name">{member.displayName}</span>
+          </div>
+          <form method="POST" action="/api/auth/logout?returnToUrl=%2F">
+            <button type="submit" class="retro-btn retro-btn-sm auth-indicator__logout">Log Out</button>
+          </form>
+        </div>
+      ) : (
+        <div class="auth-indicator auth-indicator--out">
+          <span class="auth-indicator__dot" aria-hidden="true"></span>
+          <div class="auth-indicator__meta">
+            <span class="auth-indicator__label">Guest</span>
+            <span class="auth-indicator__name">Not signed in</span>
+          </div>
+          <a href={loginHref} class="retro-btn retro-btn-orange retro-btn-sm">Log In</a>
+        </div>
+      )}
+    </div>
+  </header>
+)}

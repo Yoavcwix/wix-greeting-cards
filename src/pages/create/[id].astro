@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CardEditor from '../../components/editor/CardEditor';
+import { getCardById, parseDesign } from '../../lib/cards';
+
+const member = Astro.locals.member!;
+const { id } = Astro.params;
+const card = id ? await getCardById(id) : null;
+
+if (!card || card.creatorMemberId !== member.memberId) {
+  return Astro.redirect('/create');
+}
+
+const design = parseDesign(card.designJson);
+---
+
+<Layout title={`Edit: ${card.title} ★`}>
+  <CardEditor
+    client:load
+    memberId={member.memberId}
+    memberEmail={member.email}
+    memberDisplayName={member.displayName}
+    initialCardId={card._id}
+    initialDesign={design}
+    initialTitle={card.title}
+  />
+</Layout>

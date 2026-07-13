@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { queryCardsByMember } from '../lib/cards';
+
+const member = Astro.locals.member!;
+const cards = await queryCardsByMember(member.memberId);
+---
+
+<Layout title="My Greeting Cards ★">
+  <div style="min-height:100vh;background:#2d2d44;">
+    <SiteHeader title="My Cards ★" variant="app" member={member} />
+
+    {cards.length === 0 ? (
+      <div style="text-align:center;padding:4rem 2rem;color:#ccc;">
+        <div style="font-size:3rem;margin-bottom:1rem;">📭</div>
+        <h2 style="color:#fff;font-family:'Comic Neue',sans-serif;">No cards yet!</h2>
+        <p>Create your first retro greeting card and send it to a colleague.</p>
+        <a href="/create" class="retro-btn retro-btn-blue" style="margin-top:1rem;">✨ Create a Card</a>
+      </div>
+    ) : (
+      <div class="cards-grid">
+        {cards.map((card) => (
+          <a href={card.status === 'draft' ? `/create/${card._id}` : `/card/${card.viewSlug}`} class="card-thumb">
+            {card.thumbnail ? (
+              <img src={card.thumbnail} alt={card.title} />
+            ) : (
+              <div style="aspect-ratio:5/7;background:linear-gradient(135deg,#ff6ec7,#7b68ee);display:flex;align-items:center;justify-content:center;font-size:3rem;">★</div>
+            )}
+            <div class="card-thumb-info">
+              <div style="font-weight:700;margin-bottom:0.25rem;">{card.title}</div>
+              <span class={`status-badge status-${card.status}`}>{card.status}</span>
+              {card.recipientEmail && (
+                <div style="font-size:0.75rem;color:#666;margin-top:0.25rem;">→ {card.recipientEmail}</div>
+              )}
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</Layout>

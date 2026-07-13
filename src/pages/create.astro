@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CardEditor from '../components/editor/CardEditor';
+
+const member = Astro.locals.member!;
+---
+
+<Layout title="Create Greeting Card ★">
+  <CardEditor
+    client:load
+    memberId={member.memberId}
+    memberEmail={member.email}
+    memberDisplayName={member.displayName}
+  />
+</Layout>

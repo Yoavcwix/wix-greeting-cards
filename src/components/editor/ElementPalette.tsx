@@ -34,7 +34,12 @@ function pickImageFile(onPicked: (dataUrl: string, file: File) => void) {
   input.click();
 }
 
-export default function ElementPalette() {
+interface ElementPaletteProps {
+  /** Tighter spacing for the mobile bottom sheet. */
+  compact?: boolean;
+}
+
+export default function ElementPalette({ compact = false }: ElementPaletteProps) {
   const { addLayer, setCanvasBackground } = useEditorStore();
 
   const uploadImage = () => {
@@ -49,28 +54,39 @@ export default function ElementPalette() {
   };
 
   return (
-    <div className="editor-sidebar">
-      <div className="retro-panel" style={{ margin: '0.65rem' }}>
-        <div className="retro-panel-header">Pics</div>
+    <div className={`editor-sidebar-inner${compact ? ' editor-sidebar-inner--compact' : ''}`}>
+      <div className="retro-panel" style={{ margin: compact ? '0.5rem' : '0.65rem' }}>
+        <div className="retro-panel-header">Add</div>
         <div style={{ padding: '0.65rem' }}>
           <button
             className="retro-btn retro-btn-orange retro-btn-sm"
             style={{ width: '100%', marginBottom: '0.45rem' }}
             onClick={uploadImage}
           >
-            Upload
+            Upload image / GIF
           </button>
           <button
             className="retro-btn retro-btn-sm"
-            style={{ width: '100%', marginBottom: '0.55rem' }}
+            style={{ width: '100%' }}
             onClick={() => addLayer('text')}
           >
             Text
           </button>
+          <p
+            style={{
+              margin: '0.55rem 0 0',
+              fontSize: '0.72rem',
+              color: '#888',
+              textAlign: 'center',
+              lineHeight: 1.35,
+            }}
+          >
+            Upload your own images or GIFs (max 4MB)
+          </p>
         </div>
       </div>
 
-      <div className="retro-panel" style={{ margin: '0.65rem' }}>
+      <div className="retro-panel" style={{ margin: compact ? '0.5rem' : '0.65rem' }}>
         <div className="retro-panel-header">Backgrounds</div>
         <div style={{ padding: '0.65rem', display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
           {BACKGROUNDS.map((bg) => (
@@ -85,23 +101,7 @@ export default function ElementPalette() {
         </div>
       </div>
 
-      <div className="retro-panel" style={{ margin: '0.65rem' }}>
-        <div className="retro-panel-header">My Pics</div>
-        <div style={{ padding: '0.65rem' }}>
-          <button
-            className="retro-btn retro-btn-orange retro-btn-sm"
-            style={{ width: '100%', marginBottom: '0.45rem' }}
-            onClick={uploadImage}
-          >
-            Upload
-          </button>
-          <p style={{ margin: 0, fontSize: '0.72rem', color: '#888', textAlign: 'center', lineHeight: 1.35 }}>
-            Upload your own images or GIFs
-          </p>
-        </div>
-      </div>
-
-      <div className="retro-panel" style={{ margin: '0.65rem' }}>
+      <div className="retro-panel" style={{ margin: compact ? '0.5rem' : '0.65rem' }}>
         <div className="retro-panel-header">GIFs</div>
         <div style={{ padding: '0.65rem' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.35rem' }}>

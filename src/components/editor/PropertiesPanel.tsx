@@ -9,7 +9,7 @@ export default function PropertiesPanel() {
 
   if (!layer) {
     return (
-      <div className="editor-properties">
+      <div className="editor-properties-inner">
         <div className="retro-panel" style={{ margin: '0.65rem' }}>
           <div className="retro-panel-header">Properties</div>
           <p style={{ padding: '1rem', fontSize: '0.85rem', color: '#888', textAlign: 'center' }}>
@@ -24,7 +24,7 @@ export default function PropertiesPanel() {
   const textProps = isText ? (layer.props as TextLayerProps) : null;
 
   return (
-    <div className="editor-properties">
+    <div className="editor-properties-inner">
       <div className="retro-panel" style={{ margin: '0.65rem' }}>
         <div className="retro-panel-header">Properties</div>
         <div style={{ padding: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.85rem' }}>

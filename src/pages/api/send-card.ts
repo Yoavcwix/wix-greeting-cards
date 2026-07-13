@@ -131,8 +131,8 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
       return json({ error: 'Only @wix.com members can send cards.' }, 403);
     }
 
-    // Member identity from fetchWithAuth is enough — GreetingCards allows
-    // SITE_MEMBER_AUTHOR read + SITE_MEMBER update. Avoid auth.elevate() here;
+    // Member identity comes from session cookies (client uses credentials: 'include').
+    // GreetingCards allows SITE_MEMBER_AUTHOR read + SITE_MEMBER update. Avoid auth.elevate();
     // elevate is not supported for Headless and can surface as platform -3002.
     let card: Record<string, unknown>;
     try {

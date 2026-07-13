@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { httpClient } from '@wix/essentials';
 import { validateRecipientEmail } from '../../lib/validation';
 
 interface SendCardModalProps {
@@ -12,23 +11,19 @@ interface SendCardModalProps {
   }) => void;
 }
 
+/**
+ * Same-origin Astro API — use session cookies only.
+ * Do NOT use httpClient.fetchWithAuth: the OauthNG Authorization header
+ * makes Wix Pepyaka reject the request with HTML 401 (errorCode -3002)
+ * before it reaches the Astro handler.
+ */
 async function postSendCard(body: Record<string, unknown>): Promise<Response> {
-  const url = `${window.location.origin}/api/send-card`;
-  try {
-    return await httpClient.fetchWithAuth(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch (err) {
-    console.warn('[SendCardModal] fetchWithAuth failed, retrying with credentials', err);
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(body),
-    });
-  }
+  return fetch(`${window.location.origin}/api/send-card`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
 }
 
 export default function SendCardModal({ cardId, onClose, onSent }: SendCardModalProps) {
@@ -72,8 +67,8 @@ export default function SendCardModal({ cardId, onClose, onSent }: SendCardModal
         const looksLikeWixPlatform =
           text.includes('wixErrorPagesApp') || text.includes('errorCode');
         setError(
-          looksLikeWixPlatform
-            ? `Platform auth error (HTTP ${res.status}). Try signing out and back in on this exact site URL.`
+          looksLikeWixPlatform || res.status === 401
+            ? 'Session expired or invalid. Reload the page and sign in again on this site URL.'
             : `Unexpected response (HTTP ${res.status}).`,
         );
         return;
@@ -100,23 +95,8 @@ export default function SendCardModal({ cardId, onClose, onSent }: SendCardModal
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,0.45)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 10000,
-      }}
-      onClick={onClose}
-    >
-      <div
-        className="retro-panel"
-        style={{ width: 'min(420px, 90vw)', padding: 0, position: 'relative' }}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="send-modal-backdrop" onClick={onClose}>
+      <div className="send-modal retro-panel" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={onClose}
